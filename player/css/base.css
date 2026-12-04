@@ -1,0 +1,152 @@
+/*
+ * ============================================================================
+ *  base.css  -  A PÁGINA EM VOLTA DA TELA DO JOGO
+ * ----------------------------------------------------------------------------
+ * O QUE É: O fundo escuro, o painel de controles do lado direito, os botões e os campos. NÃO é a tela do jogo (essa é o screen.css).
+ * O QUE VOCÊ PODE MUDAR AQUI: As CORES da página (no bloco ":root" logo abaixo) e a largura do painel lateral (350px em ".app").
+ *     Para mudar uma cor, troque o código #xxxxxx. Dica: procure "cor hexadecimal" em um site de paleta de cores.
+ * NÃO MEXA: Os nomes das classes (.panel, .row, .btn...): o ScenePlayer.html usa esses nomes.
+ * ============================================================================
+ */
+
+/*
+ * CORES DA PÁGINA (variáveis). Todas as outras regras usam estes nomes, então mudar aqui muda tudo de uma vez:
+ * --bg = fundo da página | --panel = fundo dos painéis | --panel2 = fundo dos campos e botões
+ * --line = cor das bordas | --text = cor do texto | --muted = texto apagado (legendas) | --accent = cor de destaque (azul)
+ */
+:root {
+	--bg: #0e1016;
+	--panel: #171a24;
+	--panel2: #1f2331;
+	--line: #2d3347;
+	--text: #e7eaf3;
+	--muted: #98a1b6;
+	--accent: #34bce3;
+}
+/*
+ * Faz a largura de cada caixa INCLUIR a borda e o espaçamento interno (assim as medidas ficam previsíveis).
+ */
+* { box-sizing: border-box; }
+/*
+ * Fundo e cor do texto da página inteira, e a fonte (a primeira que existir no seu computador é usada).
+ */
+html, body { margin: 0; background: var(--bg); color: var(--text);
+	font-family: system-ui, "Segoe UI", Roboto, "Noto Sans JP", "Yu Gothic", sans-serif; }
+/*
+ * DISPOSIÇÃO GERAL: uma grade com 2 colunas. A 1ª (flexível) é a tela do jogo; a 2ª, de 350px, é o painel de controles.
+ * Para um painel mais largo, aumente o 350px. "gap" é o espaço entre as colunas; "max-width" é a largura máxima de tudo.
+ */
+.app { max-width: 1320px; margin: 0 auto; padding: 14px;
+	display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start; }
+/*
+ * Em telas estreitas (celular, janela pequena, menos de 980px): vira UMA coluna só, com o painel embaixo da tela do jogo.
+ */
+@media (max-width: 980px) { .app { grid-template-columns: minmax(0, 1fr); } }
+/*
+ * A caixa que guarda a tela do jogo e as linhas de aviso embaixo dela, centralizadas.
+ */
+#stageCell { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+/*
+ * A "moldura" em volta da tela do jogo: cantos arredondados e sombra. O tamanho dela é definido pelo código (layout.js) para acompanhar o zoom.
+ */
+#viewport { position: relative; overflow: hidden; border-radius: 6px; background: #000;
+	box-shadow: 0 8px 30px rgba(0,0,0,.6), 0 0 0 1px var(--line); }
+/*
+ * A linha de mensagem embaixo da tela (ex.: "Could not load the file...").
+ */
+#status { margin-top: 10px; min-height: 1.3em; font-size: .85rem; color: var(--muted); text-align: center; }
+/*
+ * Quando a mensagem é um ERRO, fica vermelha.
+ */
+#status.error { color: #ff7b7b; }
+/*
+ * A linha laranja que lista os arquivos que FALTAM no seu computador ("Missing files...").
+ */
+#loadWarnings { color: #ff9b6b; font-size: .78rem; word-break: break-all; text-align: center; max-width: 100%; }
+/*
+ * O título "Dragon Providence Scene Player" no topo do painel.
+ */
+.sidebar h1 { font-size: 1.15rem; margin: 2px 0 2px; }
+/*
+ * A linha pequena com a versão e os créditos, embaixo do título.
+ */
+.sidebar .credits { font-size: .72rem; color: var(--muted); margin-bottom: 12px; }
+/*
+ * Cada caixa do painel lateral (H scenes, Stories, Playback, Card list).
+ */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+/*
+ * O título pequeno em maiúsculas de cada caixa (H SCENES, STORIES...).
+ */
+.panel h3 { margin: 0 0 9px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+/*
+ * Cada linha de controles dentro de uma caixa: alinhados lado a lado e quebrando para a linha de baixo quando falta espaço.
+ */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 7px 0; }
+/*
+ * Os rótulos dos campos (o texto ao lado de cada caixinha ou campo).
+ */
+.row label { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+/*
+ * Texto com sublinhado pontilhado = passe o mouse em cima e aparece uma explicação.
+ */
+.tooltip { border-bottom: 1px dotted var(--muted); cursor: help; }
+/*
+ * Campos de texto, de número e menus de escolha: fundo escuro, borda fina, cantos arredondados.
+ */
+input[type=text], input[type=number], select {
+	background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+	padding: 6px 8px; font-size: .85rem; max-width: 100%; }
+/*
+ * O contorno azul que aparece no campo em que você clicou.
+ */
+input[type=text]:focus, input[type=number]:focus, select:focus { outline: 1px solid var(--accent); }
+/*
+ * A cor das caixinhas de marcar.
+ */
+input[type=checkbox] { accent-color: var(--accent); }
+/*
+ * Os botões comuns do painel.
+ */
+button.btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+	padding: 7px 12px; font-size: .85rem; cursor: pointer; }
+/*
+ * Botão quando o mouse está em cima: borda azul.
+ */
+button.btn:hover { border-color: var(--accent); }
+/*
+ * Botões principais (Scene 1/2/3, Play): azul.
+ */
+button.btn.primary { background: #1b6f8a; border-color: #2a93b5; }
+/*
+ * Botão principal com o mouse em cima: azul mais claro.
+ */
+button.btn.primary:hover { background: #218aa9; }
+/*
+ * Botão Stop com o mouse em cima: avermelha.
+ */
+button.btn.danger:hover { border-color: #ff7b7b; color: #ff9b9b; }
+/*
+ * A caixa pontilhada onde você solta o arquivo CardID.xml.
+ */
+.dropDiv { border: 2px dashed var(--line); border-radius: 8px; padding: 8px 10px; font-size: .78rem; color: var(--muted); }
+/*
+ * O texto dentro da caixa pontilhada.
+ */
+.dropDiv p { margin: 0 0 6px; }
+/*
+ * Quando você passa um arquivo por cima da caixa, a borda acende.
+ */
+.dropDiv.highlight { border-color: var(--accent); background: rgba(52,188,227,.08); }
+/*
+ * O campo de escolher arquivo de verdade fica escondido; o botão "Load XML file" o aciona.
+ */
+#xmlElem { display: none; }
+/*
+ * A palavra que aparece e some em 1 segundo ("XML Loaded").
+ */
+.fading { color: #ff9b6b; animation: fadeinout 1s linear forwards; }
+/*
+ * A animação do "aparece e some" (0% e 100% invisível, 50% visível).
+ */
+@keyframes fadeinout { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
