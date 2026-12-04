@@ -60,4 +60,57 @@ function init() {
 		e.preventDefault();
 		advance();
 	});
+
+	// Embedded mode support when hosted inside the React HashRouter shell
+	try {
+		let params = new URLSearchParams(window.location.search);
+		if (params.get('embed') === '1') {
+			let tabsEl = document.querySelector('.tabs');
+			if (tabsEl) {
+				tabsEl.style.display = 'none';
+			}
+			fitScreen();
+		}
+		if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+			fetch('/CardID.xml')
+				.then(function(res) { return res.ok ? res.text() : null; })
+				.then(function(xmlText) {
+					if (!xmlText) return;
+					let parser = new DOMParser();
+					let xmlDoc = parser.parseFromString(xmlText, 'text/html');
+					let cardDataList = xmlDoc.getElementsByTagName('CardIDData');
+					let cardListElement = byId('cardIDList');
+					let htmlToInsert = '';
+					for (let i = 0; i < cardDataList.length; i++) {
+						htmlToInsert += "<option value='" + cardDataList[i].getAttribute('CardID') + "'>" + cardDataList[i].getAttribute('CardName') + '</option>';
+					}
+					if (cardListElement && htmlToInsert) {
+						cardListElement.innerHTML = htmlToInsert;
+					}
+				})
+				.catch(function() {});
+		}
+		let initialCardId = params.get('cardId');
+		let initialScene = parseInt(params.get('scene') || '', 10);
+		if (initialCardId) {
+			byId('inputCardId').value = initialCardId;
+			if (!isNaN(initialScene) && initialScene > 0) {
+				setTimeout(function() {
+					loadStoryById(initialScene, 'a');
+				}, 120);
+			}
+		}
+		window.addEventListener('message', function(ev) {
+			if (ev.origin !== window.location.origin) return;
+			if (ev.data && ev.data.type === 'LOAD_SCENE' && ev.data.cardId) {
+				showView('player');
+				byId('inputCardId').value = String(ev.data.cardId);
+				if (ev.data.scene) {
+					loadStoryById(Number(ev.data.scene), 'a');
+				}
+			}
+		});
+	} catch (e) {
+		// Standalone file:// mode safely ignores URLSearchParams/fetch hooks
+	}
 }
