@@ -49,11 +49,80 @@ body,
   transform: translateY(-3px);
 }
 
+/* Story category cards: lift, accent glow, and sliding description preview */
+.story-card {
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-card:hover,
+.story-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(52, 188, 227, 0.72);
+  box-shadow: 0 14px 30px -10px rgba(52, 188, 227, 0.32);
+}
+
+.story-card[data-tone="gold"]:hover,
+.story-card[data-tone="gold"]:focus-visible {
+  border-color: rgba(255, 208, 77, 0.72);
+  box-shadow: 0 14px 30px -10px rgba(255, 208, 77, 0.26);
+}
+
+.story-card.is-selected {
+  border-color: rgba(52, 188, 227, 0.9);
+  box-shadow: 0 0 0 1px rgba(52, 188, 227, 0.6), 0 14px 28px -10px rgba(52, 188, 227, 0.3);
+}
+
+.story-card-art {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-card:hover .story-card-art,
+.story-card:focus-visible .story-card-art {
+  transform: scale(1.04);
+}
+
+.story-card-preview {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  overflow: hidden;
+  transition:
+    max-height 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-card:hover .story-card-preview,
+.story-card:focus-visible .story-card-preview,
+.story-card.is-selected .story-card-preview {
+  max-height: 6.5rem;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none) {
+  .story-card-preview {
+    max-height: 6.5rem;
+    opacity: 0.92;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .character-card {
+  .character-card,
+  .story-card,
+  .story-card-art,
+  .story-card-preview {
     transition: none;
   }
-  .character-card:hover {
+  .character-card:hover,
+  .story-card:hover,
+  .story-card:focus-visible,
+  .story-card:hover .story-card-art,
+  .story-card:focus-visible .story-card-art {
     transform: none;
   }
 }

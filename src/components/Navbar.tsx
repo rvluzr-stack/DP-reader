@@ -26,6 +26,9 @@ export function Navbar() {
 
         <nav aria-label="Primary navigation" className="flex items-center gap-6 sm:gap-8">
           <NavLink to="/" end className={linkClass}>
+            Menu
+          </NavLink>
+          <NavLink to="/player" className={linkClass}>
             Scene Player
           </NavLink>
           <NavLink to="/gallery" className={linkClass}>
@@ -36,7 +39,7 @@ export function Navbar() {
         <div className="flex items-center shrink-0">
           <button
             type="button"
-            onClick={() => navigate('/?cardId=1300100&scene=1')}
+            onClick={() => navigate('/player?tab=hscenes&cardId=1300100&scene=1')}
             className="inline-flex items-center gap-2 rounded-lg bg-[#1b6f8a] px-4 py-2 text-xs sm:text-sm font-medium text-white transition-colors duration-150 hover:bg-[#2389aa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34bce3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e1118] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Play className="h-3.5 w-3.5" aria-hidden="true" />

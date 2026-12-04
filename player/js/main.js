@@ -90,8 +90,28 @@ function init() {
 				})
 				.catch(function() {});
 		}
+		let applyEmbedMode = function(mode) {
+			let hPanel = byId('inputCardId') ? byId('inputCardId').closest('.panel') : null;
+			let sPanel = byId('storyCategory') ? byId('storyCategory').closest('.panel') : null;
+			if (mode === 'hscenes') {
+				if (hPanel) hPanel.style.display = '';
+				if (sPanel) sPanel.style.display = 'none';
+			} else if (mode === 'stories') {
+				if (hPanel) hPanel.style.display = 'none';
+				if (sPanel) sPanel.style.display = '';
+			} else {
+				if (hPanel) hPanel.style.display = '';
+				if (sPanel) sPanel.style.display = '';
+			}
+			fitScreen();
+		};
+		let initialMode = params.get('mode');
+		if (initialMode) {
+			applyEmbedMode(initialMode);
+		}
 		let initialCardId = params.get('cardId');
 		let initialScene = parseInt(params.get('scene') || '', 10);
+		let initialStory = params.get('story');
 		if (initialCardId) {
 			byId('inputCardId').value = initialCardId;
 			if (!isNaN(initialScene) && initialScene > 0) {
@@ -99,15 +119,36 @@ function init() {
 					loadStoryById(initialScene, 'a');
 				}, 120);
 			}
+		} else if (initialStory) {
+			setTimeout(function() {
+				let cat = storyCategory(initialStory);
+				if (byId('storyCategory')) {
+					byId('storyCategory').value = cat;
+					fillStoryFiles(initialStory);
+				}
+				loadStoryFile(initialStory);
+			}, 120);
 		}
 		window.addEventListener('message', function(ev) {
 			if (ev.origin !== window.location.origin) return;
-			if (ev.data && ev.data.type === 'LOAD_SCENE' && ev.data.cardId) {
+			if (!ev.data || !ev.data.type) return;
+			if (ev.data.type === 'SET_MODE') {
+				applyEmbedMode(ev.data.mode);
+			} else if (ev.data.type === 'LOAD_SCENE' && ev.data.cardId) {
 				showView('player');
 				byId('inputCardId').value = String(ev.data.cardId);
 				if (ev.data.scene) {
 					loadStoryById(Number(ev.data.scene), 'a');
 				}
+			} else if (ev.data.type === 'LOAD_STORY' && ev.data.storyFile) {
+				showView('player');
+				let storyFile = String(ev.data.storyFile);
+				let cat = ev.data.category || storyCategory(storyFile);
+				if (byId('storyCategory')) {
+					byId('storyCategory').value = cat;
+					fillStoryFiles(storyFile);
+				}
+				loadStoryFile(storyFile);
 			}
 		});
 	} catch (e) {

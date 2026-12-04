@@ -198,9 +198,9 @@ export function CardGallery() {
 
   const openInScenePlayer = (cardId: string, scene?: number) => {
     stopVoice();
-    const params = new URLSearchParams({ cardId });
+    const params = new URLSearchParams({ tab: 'hscenes', cardId });
     if (scene) params.set('scene', String(scene));
-    navigate(`/?${params.toString()}`);
+    navigate(`/player?${params.toString()}`);
   };
 
   const factions: Array<'All' | CardFaction> = ['All', 'Beast', 'God', 'Demon'];

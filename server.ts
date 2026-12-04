@@ -12,9 +12,9 @@ const isProd = process.env.NODE_ENV === 'production';
 async function startServer() {
   const app = express();
 
-  // Block direct public exposure of internal project files
+  // Block direct public exposure of internal project config files
   app.use((req, res, next) => {
-    const blocked = /^\/(server\.ts|package(-lock)?\.json|metadata\.json|tsconfig\.json|vite\.config\.ts|node_modules(\/|$))/i;
+    const blocked = /^\/(server\.ts|package(-lock)?\.json|metadata\.json|tsconfig\.json|vite\.config\.ts)$/i;
     if (blocked.test(req.path)) {
       return res.status(404).end();
     }
