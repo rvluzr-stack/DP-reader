@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>DraPro Scene Player</title>
+	<!--
+		=====================================================================================
+		 ScenePlayer.html  -  A PÁGINA DO PLAYER  (versão 3.4.0)
+		~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+		 COMO USAR: abra ESTE arquivo no Chrome. Ele precisa ficar ao lado da pasta
+		 "cdn00.drapro-nutaku.dmmgames.com" (a pasta do jogo) e da pasta "player".
+
+		 O QUE É ESTE ARQUIVO: só a ESTRUTURA da página (os "blocos": a tela do jogo, os botões,
+		 o painel de controles). Ele não tem cores nem código:
+		     - o VISUAL fica nos arquivos da pasta  player/css  (linhas "link" logo abaixo)
+		     - o COMPORTAMENTO fica nos arquivos da pasta  player/js  (linhas "script" no fim do arquivo)
+		 O LEIA-ME.txt (na pasta onde está este arquivo) explica tudo o que você pode mudar.
+
+		 O QUE VOCÊ PODE MUDAR AQUI (sem medo):
+		     - os TEXTOS dos botões e dos rótulos (ex.: troque "Scene 1" por "Cena 1");
+		     - os VALORES INICIAIS dos campos (ex.: value="5" no campo "Text speed", value="Player" no nome do jogador;
+		       "checked" marca a caixinha desde o início; "selected" escolhe a opção inicial de um menu);
+		     - as explicações que aparecem ao passar o mouse (title="...").
+		 NÃO MUDE: os "id" (ex.: id="pnovel-message"). O código procura os elementos por esses nomes,
+		 e as regras do CSS também. Mudar um id sem mudar os arquivos .js e .css deixa o player quebrado.
+		=====================================================================================
+	-->
+	<!-- ARQUIVOS DE VISUAL (CSS). A ordem importa: os últimos podem sobrepor os primeiros.
+	     base.css = a página em volta | screen.css = a tela do jogo | skin-drawn.css = janela e botões desenhados pela página
+	     skin-images.css = as SUAS imagens da interface (substituem o desenho quando existem) -->
+	<link rel="stylesheet" href="player/css/base.css">
+	<link rel="stylesheet" href="player/css/screen.css">
+	<link rel="stylesheet" href="player/css/skin-drawn.css">
+	<link rel="stylesheet" href="player/css/skin-images.css">
+	<!-- cards.css = o visual das abas e da galeria de cartas (aba Cards) -->
+	<link rel="stylesheet" href="player/css/cards.css">
+</head>
+<body>
+<!-- ABAS no topo: "Player" (a tela do jogo e o painel de controles) e "Cards" (a galeria de cartas). O código troca entre elas (showView em cards.js). -->
+<nav class="tabs">
+	<button type="button" id="tabPlayer" class="tab active" onclick="showView('player')">Player</button>
+	<button type="button" id="tabCards" class="tab" onclick="showView('cards')">Cards</button>
+</nav>
+
+<!-- Estrutura geral: uma grade de 2 colunas (tela do jogo + painel de controles). Em telas estreitas vira uma coluna só (veja base.css, ".app"). -->
+<div class="app" id="viewPlayer">
+
+	<!-- COLUNA 1: A TELA DO JOGO e as linhas de aviso embaixo dela. -->
+	<!-- Caixa que centraliza a tela do jogo. -->
+	<div id="stageCell">
+		<!-- Moldura da tela. O tamanho dela é ajustado pelo código (layout.js) para acompanhar o zoom. -->
+		<div id="viewport">
+			<!-- A TELA DO JOGO de verdade (417x320 horizontal ou 320x416 vertical). A classe "landscape" ou "portrait" é trocada pelo código. Tudo do jogo fica dentro desta caixa. -->
+			<div id="screen" class="landscape">
+				<!-- O quadro onde as ANIMAÇÕES H são desenhadas (comando showMV). Fica atrás de tudo; o código define o tamanho dele. -->
+				<canvas id="animCanvas" width="100" height="100"></canvas>
+				<!-- O container do jogo: o palco + a janela de texto + os botões. -->
+				<section id="pnovel-container" class="pnovel-container pos-side">
+					<!-- O PALCO. Três camadas, de baixo para cima: fundo, personagens e telas branca/preta. -->
+					<div id="pnovel-stage" class="pnovel-stage pos-side">
+						<!-- Camada do FUNDO. A imagem (pnovel-bgimg) é trocada pelo comando showBG. -->
+						<div id="pnovel-bg" class="pnovel-bg"><div><img id="pnovel-bgimg"></div></div>
+						<!-- Camada dos PERSONAGENS. O código cria e remove os personagens aqui dentro. -->
+						<div id="pnovel-fg" class="pnovel-fg"></div>
+						<!-- Camada das telas BRANCA e PRETA (comandos onWhiteOut / onBlackOut). -->
+						<div id="pnovel-system" class="pnovel-system"></div>
+					</div>
+					<!-- IMAGEM da aba de esconder a janela (só aparece se você criou adv_yoko_down_tab.png). -->
+					<div id="pnovel-hide-btn-img" class="pnovel-hide-btn-img pos-side"></div>
+					<!-- A JANELA DE TEXTO: o código escreve o texto aqui, letra por letra. -->
+					<div id="pnovel-message" class="pnovel-message pos-side"></div>
+					<!-- IMAGENS dos botões de som e AUTO (só usadas se você criou btn_adv_*_off.png). Os botões desenhados pela página ficam mais abaixo. -->
+					<div id="pnovel-btn-img" class="pnovel-btn-img">
+						<div id="pnovel-sound-btn-img" class="pnovel-sound-btn-img pos-side"></div>
+						<div id="pnovel-auto-btn-img" class="pnovel-auto-btn-img pos-side"></div>
+					</div>
+					<!-- A PLACA DO NOME: o nome de quem está falando. -->
+					<div id="pnovel-speaker" class="pnovel-speaker pos-side"></div>
+					<!-- A faixa "TAP" que espera o seu clique antes da cena começar. Para mudar a palavra, troque o texto TAP. -->
+					<div id="tapObi" class="pos-side"><div id="tapPlease">TAP</div></div>
+					<!-- Camada transparente sobre a tela toda: clicar nela avança o texto. Os botões ficam dentro dela. -->
+					<div id="pnovel-click-area" class="pnovel-click-area" onclick="advance()">
+						<!-- Botão PULAR a cena. "title" é a dica que aparece ao passar o mouse (pode traduzir). -->
+						<div id="pnovel-skip-btn" class="pnovel-skip-btn pnovel-btn pos-side" title="Skip this scene" onclick="onSkipButton(event)"></div>
+						<!-- Botão de SOM (liga/desliga as vozes). -->
+						<div id="pnovel-sound-btn" class="pnovel-sound-btn pnovel-btn pos-side" title="Voices on / off" onclick="onSoundButton(event)"></div>
+						<!-- ABA de esconder / mostrar a janela de texto (só aparece no formato horizontal). -->
+						<div id="pnovel-hide-btn" class="pnovel-hide-btn pnovel-btn pos-side" title="Hide / show the window" onclick="onHideButton(event)"></div>
+						<!-- Botão AUTO (liga/desliga o avanço automático do texto). -->
+						<div id="pnovel-auto-btn" class="pnovel-auto-btn pnovel-btn pos-side" title="Auto" onclick="onAutoButton(event)"></div>
+					</div>
+				</section>
+				<!-- A TELA DE LOADING (preta). Texto "Loading....." (troque se quiser), o GIF do loading (se existir player/loading.gif) e o contador pequeno de progresso. -->
+				<section id="pnovel-loading" class="pnovel-loading pos-side">
+					<div id="pnovel-loading-box">
+						<div id="pnovel-loading-txt" class="pnovel-loading-txt">Loading.....</div>
+						<img id="pnovel-loading-gif" alt="">
+					</div>
+					<div id="pnovel-loading-count"></div>
+				</section>
+				<!-- A JANELA "SOUND CONFIRMATION" (pergunta se quer som). Os textos em inglês podem ser traduzidos; os botões Yes/No são desenhados pelo CSS ou pelas suas imagens. -->
+				<section id="pnovel-audio-checkF" class="pos-side">
+					<div id="pnovel-audio-check-popup" class="pos-side">
+						<h1>Sound Confirmation</h1>
+						<div id="pnovel-audio-check-text">
+							Continue with sound?<br>
+							<span id="pnovel-alert">*Sound is available for sex scenes with a rarity of SR or higher.</span>
+						</div>
+						<div id="pnovel-audio-no" class="pnovel-audio-check-btn" onclick="answerSound(false)"></div>
+						<div id="pnovel-audio-yes" class="pnovel-audio-check-btn" onclick="answerSound(true)"></div>
+					</div>
+				</section>
+				<!-- O aviso cinza que aparece quando NADA está tocando. -->
+				<div id="idleHint">No scene playing<br>Choose a card and press Scene 1,<br>or play a main story file</div>
+			</div>
+		</div>
+		<!-- Linha de mensagem embaixo da tela (avisos e erros do player). -->
+		<div id="status"></div>
+		<!-- Linha laranja com os arquivos que FALTAM no computador. -->
+		<div id="loadWarnings"></div>
+		<!-- Guarda o player de áudio das vozes (invisível). -->
+		<div id="audioDiv"></div>
+	</div>
+
+	<!-- COLUNA 2: O PAINEL DE CONTROLES (lado direito, ou embaixo no celular). -->
+	<div class="sidebar">
+		<h1>Dragon Providence Scene Player</h1>
+		<div class="credits">v3.4.0 &middot; by Noli &middot; click-to-advance by Pimgd</div>
+
+		<div class="panel">
+			<!-- CAIXA "H SCENES": você digita o ID da carta (ex.: 1300100) e aperta Scene 1, 2 ou 3. As cenas são lidas de dest\adult. Stop para tudo. -->
+			<h3>H scenes</h3>
+			<div class="row">
+				<label class="tooltip" style="border:none">
+					<span class="tooltip" title='If you loaded an XML with card IDs, start typing a name (or rarity, or ID) to find a card, then select the card in the list to put the ID in the field.
+Clear the field to start a new search.
+
+Otherwise, you can type an ID directly.
+Format: TRxxxxx, where:
+	T = Type (1=Beast, 2=God, 3=Demon)
+	R = Rarity (0=N, 1=R, 2=SR, 3=SSR, 4=LR, 5=GR, 6= SGR, 7=SLR)
+	xxxxx = various digits depending on the card
+	The last digit is always 0 except for GR cards where the last 2 digits are 01.
+
+Note: Remember that only R and above have scenes.'>Card ID</span>
+					<!-- Campo do ID da carta. Ao clicar nele o texto é apagado (onfocus), para a lista de sugestões (do CardID.xml) aparecer inteira. Para um quarto botão de cena, copie um botão abaixo e troque o número. -->
+					<input id="inputCardId" list="cardIDList" type="text" value="" onfocus="this.value=''" style="width:130px">
+					<datalist name="cardIDList" id="cardIDList"></datalist>
+				</label>
+			</div>
+			<div class="row">
+				<!-- Botões das cenas: loadStoryById(NÚMERO DA CENA, "a"). Troque o texto do botão à vontade; o número entre parênteses é a cena. -->
+				<button type="button" class="btn primary" onclick="loadStoryById(1, 'a')">Scene 1</button>
+				<button type="button" class="btn primary" onclick="loadStoryById(2, 'a')">Scene 2</button>
+				<button type="button" class="btn primary" onclick="loadStoryById(3, 'a')">Scene 3</button>
+				<button type="button" class="btn danger" onclick="stopScene()">Stop</button>
+			</div>
+		</div>
+
+		<div class="panel">
+			<!-- CAIXA "STORIES": a história principal e os eventos (arquivos de dest\mainStory). Escolha a categoria, o arquivo e aperte Play. As listas são montadas pelo código (stories.js). -->
+			<h3>Stories</h3>
+			<!-- Menu das categorias (preenchido pelo código). -->
+			<div class="row"><select id="storyCategory" onchange="onStoryCategory()" style="width:100%"></select></div>
+			<!-- Campo de filtro: digite parte do nome (ex.: area5_) para reduzir a lista de arquivos. -->
+			<div class="row"><input id="storyFilter" type="text" placeholder="Filter (example: area5_ or ep3)" oninput="fillStoryFiles()" style="width:100%"></div>
+			<!-- Menu dos arquivos da categoria (preenchido pelo código). -->
+			<div class="row"><select id="storyFile" size="1" style="width:100%"></select></div>
+			<div class="row">
+				<!-- Prev = arquivo anterior | Play = toca o arquivo escolhido | Next = próximo arquivo. -->
+				<button type="button" class="btn" onclick="playStoryRelative(-1)">&#9664; Prev</button>
+				<button type="button" class="btn primary" onclick="loadMainStory()">Play</button>
+				<button type="button" class="btn" onclick="playStoryRelative(1)">Next &#9654;</button>
+			</div>
+			<!-- Caixa "Play the next file automatically": ao terminar uma história, a seguinte começa sozinha (sem pedir o TAP). Para vir ligada desde o início, acrescente a palavra checked dentro do input. -->
+			<div class="row"><label class="tooltip" title="When a story ends, the next file of the list starts by itself."><input type="checkbox" id="autoNextStory"> Play the next file automatically</label></div>
+			<div class="row" style="font-size:.72rem;color:var(--muted)">Files of the folder dest\mainStory</div>
+		</div>
+
+		<div class="panel">
+			<!-- CAIXA "PLAYBACK": como a cena toca. -->
+			<h3>Playback</h3>
+			<div class="row">
+				<!-- Advance: "Click" espera o seu clique em cada texto (como o jogo); "Auto" avança sozinho. Para começar em Auto, mova a palavra selected para a opção Auto. -->
+				<label class="tooltip" title="Click: the text waits for a click (or Space / Enter) like the game.
+Auto: like the game's AUTO button, it advances by itself (2s after each text, or when the voice ends).
+You can change this while a scene is playing. The AUTO button inside the screen does the same.">Advance
+					<select id="advanceMode" onchange="onModeChange()">
+						<option value="click" selected>Click (like the game)</option>
+						<option value="auto">Auto</option>
+					</select>
+				</label>
+			</div>
+			<div class="row">
+				<!-- Text speed: tempo (ms) de cada letra. Mude value="5" para outro número inicial (0 = o texto aparece de uma vez). -->
+				<label class="tooltip" title="Milliseconds per typed character. The game uses 5. Use 0 to show text instantly.">Text speed (ms/char)
+					<input id="textSpeed" type="number" min="0" max="500" value="5" style="width:64px"></label>
+				<!-- Player name: substitui a etiqueta [pname] dos textos. Mude value="Player" para o seu nome. -->
+				<label class="tooltip" title="Replaces the [pname] tag found in some texts.">Player name
+					<input id="playerName" type="text" value="Player" style="width:96px"></label>
+			</div>
+			<div class="row">
+				<!-- Voices: marcada = vozes ligadas. Tire a palavra checked para começar sem voz. -->
+				<label class="tooltip" title="Voices on / off (the game asks this before each scene, and has a button for it)."><input type="checkbox" id="cbVoices" checked onchange="onVoiceCheckbox()"> Voices</label>
+				<!-- Fix animation: corrige o tremidinho de 1 pixel de algumas animações H (veja movie.js, drawFrame). -->
+				<label class="tooltip" title="Some animations have a 1 pixel offset on some frames causing a slight shaking when played.
+Leave this unchecked if you are unsure."><input type="checkbox" id="cbFixAnim"> Fix animation</label>
+			</div>
+			<div class="row">
+				<!-- Auto effects: liga/desliga os efeitos automáticos (balançar o fundo, pular, vibrar). As regras ficam em player/js/effects-rules.js. -->
+				<label class="tooltip" title="Effects that start by themselves: the background shakes when the text is in CAPITALS or a character is angry, characters jump or vibrate on key words (attack...). The rules are in player/js/effects-rules.js."><input type="checkbox" id="cbAutoEffects" checked> Auto effects</label>
+			</div>
+			<div class="row">
+				<!-- Frame rate: escolhe a tabela de velocidade das animações H (24fps é o padrão do jogo). Os tempos ficam em settings.js (FRAME_INTERVALS). -->
+				<label class="tooltip" title="Animation speed table used by the game. 24fps is the game default (slow=60ms, fast=20ms per frame). 16fps is the slower table (slow=80ms, fast=30ms).
+Takes effect on the next animation that starts.">Frame rate
+					<select id="fpsMode">
+						<option value="24fps" selected>24fps (game default)</option>
+						<option value="16fps">16fps</option>
+					</select>
+				</label>
+				<!-- Screen size: "Fit window" ajusta a tela ao tamanho da janela; 1x, 2x e 3x são tamanhos fixos. -->
+				<label>Screen size
+					<select id="scaleMode" onchange="fitScreen()">
+						<option value="fit" selected>Fit window</option>
+						<option value="1">1x</option>
+						<option value="2">2x</option>
+						<option value="3">3x</option>
+					</select>
+				</label>
+			</div>
+		</div>
+
+		<div class="panel">
+			<!-- CAIXA "CARD LIST": carregue o CardID.xml (botão ou arrastando o arquivo) para o campo Card ID sugerir os nomes das cartas. -->
+			<h3>Card list</h3>
+			<div class="dropDiv" id="xmlArea">
+				<p>Load CardID.xml (button or drop the file here) to search cards by name.</p>
+				<button type="button" class="btn" onclick="document.getElementById('xmlElem').click()">Load XML file</button>
+				<input type="file" id="xmlElem" accept=".xml" onchange="loadXml(this.files)">
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- ABA CARDS: a galeria de cartas. Esquerda = filtros + grade de ícones; direita = a carta aberta. Começa escondida (view-hidden). Tudo é montado por cards.js. -->
+<div id="viewCards" class="cards-view view-hidden">
+
+	<!-- COLUNA 1: filtros e grade de ícones -->
+	<div class="cards-main">
+		<div class="panel cards-filters">
+			<!-- Busca: digite parte do nome ou do ID. -->
+			<div class="row"><input id="cardSearch" type="text" placeholder="Search by name or ID" oninput="applyCardFilters()"></div>
+			<div class="row">
+				<!-- Filtros de tipo e raridade (o menu de raridades é preenchido pelo código) e a ordem da grade. -->
+				<select id="cardType" onchange="applyCardFilters()">
+					<option value="">All types</option>
+					<option value="Beast">Beast</option>
+					<option value="God">God</option>
+					<option value="Demon">Demon</option>
+				</select>
+				<select id="cardRarity" onchange="applyCardFilters()"><option value="">All rarities</option></select>
+				<select id="cardSort" onchange="applyCardFilters()">
+					<option value="id" selected>Sort: ID</option>
+					<option value="rarity">Sort: rarity</option>
+					<option value="name">Sort: name</option>
+				</select>
+			</div>
+			<div class="row">
+				<!-- "Only cards with scenes" só aparece se você gerou o scenes-list.js. "Only cards with my data" mostra só as que você já preencheu no cards-data.js. -->
+				<label id="cardOnlyScenesLabel"><input type="checkbox" id="cardOnlyScenes" onchange="applyCardFilters()"> Only cards with scenes</label>
+				<label><input type="checkbox" id="cardOnlyData" onchange="applyCardFilters()"> Only cards with my data</label>
+			</div>
+			<div class="row">
+				<!-- Contador de cartas e botão para carregar o CardID.xml (a lista é guardada na memória do navegador). -->
+				<span id="cardsCount"></span>
+				<button type="button" class="btn" onclick="document.getElementById('xmlElem2').click()">Load CardID.xml</button>
+				<input type="file" id="xmlElem2" accept=".xml" style="display:none" onchange="loadXml(this.files)">
+			</div>
+		</div>
+		<!-- A grade de ícones (cards.js cria um botão por carta aqui dentro). -->
+		<div id="cardsGrid" class="cards-grid"></div>
+	</div>
+
+	<!-- COLUNA 2: a carta aberta. No celular ela cobre a tela toda (botão ×). -->
+	<aside id="cardDetail" class="card-detail">
+		<button type="button" class="cd-close" onclick="closeCard()" title="Close">&times;</button>
+		<div id="cardEmpty" class="cd-empty">Click a card to see it here.</div>
+		<div id="cardView" style="display:none">
+			<!-- Imagem de corpo inteiro (clicar nela passa para a próxima frase) e os botões das versões 0, 1, 2... -->
+			<div class="cd-stage">
+				<img id="cardBody" alt="" onclick="nextCardPhrase()" title="Click for the next phrase">
+				<div id="cardBodyMissing" class="cd-missing">No image found for this card.<br>Check CARD_IMAGES_BASE in settings.js</div>
+			</div>
+			<div id="cardStages" class="cd-stages"></div>
+			<!-- Nome, raridade, tipo e ID. -->
+			<div id="cardName" class="cd-name"></div>
+			<div id="cardChips" class="cd-chips"></div>
+			<!-- O balão da frase: texto, botão de tocar de novo (▶), liga/desliga a voz e o contador de frases (2 / 5). -->
+			<div class="cd-phrase">
+				<div id="cardPhraseText"></div>
+				<div class="cd-phrase-tools">
+					<span id="cardPhraseCount"></span>
+					<button type="button" onclick="replayCardPhrase()" title="Play the phrase again">&#9654;</button>
+					<button type="button" id="cardMuteBtn" onclick="toggleCardsVoice()" title="Voice on / off">&#128266;</button>
+				</div>
+			</div>
+			<!-- A descrição e a tabela de detalhes (vêm do cards-data.js). -->
+			<div id="cardDesc" class="cd-desc"></div>
+			<table id="cardDetails" class="cd-details"></table>
+			<!-- As cenas da carta (botões criados pelo código). -->
+			<div class="cd-label">Scenes</div>
+			<div id="cardScenes" class="cd-scenes"></div>
+			<!-- Anterior / próxima carta da grade, e o botão que copia o molde para colar no cards-data.js. -->
+			<div class="cd-tools">
+				<button type="button" class="btn" onclick="cardNav(-1)">&#9664; Prev</button>
+				<button type="button" class="btn" onclick="cardNav(1)">Next &#9654;</button>
+				<button type="button" class="btn" id="cardCopyBtn" onclick="copyCardTemplate()" title="Copies a ready-to-paste block for player/js/cards-data.js">Copy data template</button>
+			</div>
+		</div>
+	</aside>
+</div>
+
+<!-- ARQUIVOS DE CÓDIGO (JavaScript), lidos nesta ordem. O que cada um faz está no LEIA-ME.txt e no início de cada arquivo.
+     settings.js e effects-rules.js (configurações) e stories-list.js, cards-list.js, cards-data.js e scenes-list.js (listas e dados) vêm primeiro porque os outros usam o que eles criam.
+     main.js é o ÚLTIMO: ele liga tudo quando a página abre. Para criar um arquivo novo, acrescente uma linha igual a estas, ANTES de main.js. -->
+<script src="player/js/settings.js"></script>
+<script src="player/js/effects-rules.js"></script>
+<script src="player/js/stories-list.js"></script>
+<script src="player/js/cards-list.js"></script>
+<script src="player/js/cards-data.js"></script>
+<script src="player/js/scenes-list.js"></script>
+<script src="player/js/state.js"></script>
+<script src="player/js/skin.js"></script>
+<script src="player/js/layout.js"></script>
+<script src="player/js/cardlist.js"></script>
+<script src="player/js/loader.js"></script>
+<script src="player/js/stories.js"></script>
+<script src="player/js/cards.js"></script>
+<script src="player/js/runner.js"></script>
+<script src="player/js/buttons.js"></script>
+<script src="player/js/overlays.js"></script>
+<script src="player/js/preload.js"></script>
+<script src="player/js/commands.js"></script>
+<script src="player/js/stage.js"></script>
+<script src="player/js/characters.js"></script>
+<script src="player/js/effects.js"></script>
+<script src="player/js/text.js"></script>
+<script src="player/js/voices.js"></script>
+<script src="player/js/movie.js"></script>
+<script src="player/js/main.js"></script>
+</body>
+</html>
