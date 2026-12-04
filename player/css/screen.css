@@ -1,0 +1,309 @@
+/*
+ * ============================================================================
+ *  screen.css  -  A TELA DO JOGO
+ * ----------------------------------------------------------------------------
+ * O QUE É: Tudo que fica DENTRO da tela do jogo: o palco, os personagens, a janela de texto, os botões, o loading, a janela "Sound Confirmation" e os efeitos de pulo e zoom.
+ *     Os tamanhos e posições (os números em px) foram copiados do CSS original do jogo (pnovel.css) para ficar igual a ele.
+ * O QUE VOCÊ PODE MUDAR AQUI: O tamanho e a fonte do texto (".pnovel-message", "font-size" e "font-family" de "#screen"), as cores das etiquetas [color:...] (".text_color_..."),
+ *     o tamanho do GIF do loading (variável --loading-gif-height, veja ".pnovel-loading" mais abaixo) e a força do pulo / zoom (".anime-...").
+ * NÃO MEXA: Os números de posição dos botões, da janela e dos personagens: eles formam um conjunto. Se mudar um, as imagens desenhadas por você precisam acompanhar.
+ *     As classes ".pos-side" e ".pos-top": o código (layout.js) liga e desliga essas classes sozinho.
+ * ============================================================================
+ */
+
+/*
+ * A TELA DO JOGO inteira (a caixa preta). Define a fonte do texto e impede de selecionar texto com o mouse.
+ * Para trocar a fonte, mude a lista "font-family" (a primeira instalada no computador é usada).
+ */
+#screen {
+	position: relative; overflow: hidden; background: #000; transform-origin: 0 0;
+	font-family: "ヒラギノ角ゴ Pro W3", "Hiragino Kaku Gothic Pro", "メイリオ", Meiryo, "Yu Gothic", "Noto Sans JP", Osaka, sans-serif;
+	-webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; color: #fff;
+}
+/*
+ * Formato VERTICAL (história): 320 de largura por 416 de altura, como no jogo.
+ */
+#screen.portrait { width: 320px; height: 416px; }
+/*
+ * Formato HORIZONTAL (cenas H): 417 de largura por 320 de altura, como no jogo.
+ */
+#screen.landscape { width: 417px; height: 320px; }
+/*
+ * O aviso cinza "No scene playing..." que aparece quando nada está tocando.
+ */
+#idleHint { position: absolute; left: 0; right: 0; top: 40%; text-align: center; color: #555; font-size: 12px; line-height: 1.7; z-index: 5; pointer-events: none; }
+
+/*
+ * O quadro onde as animações H são desenhadas. Fica atrás do palco e ocupa a tela toda (escondido até uma animação começar).
+ */
+#animCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; visibility: hidden; }
+
+/*
+ * O "container" do jogo: a área onde tudo acontece. (320x416 vertical.)
+ */
+.pnovel-container { position: relative; width: 320px; height: 416px; margin: 0 auto; overflow: hidden; }
+/*
+ * No formato horizontal o container é 417x320. (".pos-side" = formato horizontal.)
+ */
+.pnovel-container.pos-side { width: 417px; height: 320px; }
+/*
+ * O PALCO: a parte da tela onde ficam o fundo e os personagens (350 de altura no vertical; o resto é a janela de texto).
+ */
+.pnovel-stage { position: absolute; left: 0; top: 0; width: 320px; height: 350px; margin: 0; padding: 0; }
+/*
+ * Palco no formato horizontal: ocupa a tela toda, 417x320.
+ */
+.pnovel-stage.pos-side { width: 417px; height: 320px; }
+/*
+ * As três camadas do palco, uma sobre a outra: bg (fundo), fg (personagens) e system (telas branca/preta). Todas do tamanho do palco.
+ */
+.pnovel-bg, .pnovel-fg, .pnovel-system { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; padding: 0; }
+/*
+ * A camada dos personagens.
+ */
+.pnovel-fg { box-sizing: border-box; }
+/*
+ * A camada das telas branca e preta (fica por cima de tudo no palco; z-index alto) e não recebe cliques.
+ */
+.pnovel-system { z-index: 1000; pointer-events: none; }
+/*
+ * A caixa que guarda a imagem de fundo.
+ */
+.pnovel-bg > div { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; }
+/*
+ * A IMAGEM DE FUNDO: tão larga quanto o palco e alta o quanto a imagem pedir (igual ao jogo). Escondida até um showBG.
+ */
+#pnovel-bgimg { width: 100%; height: auto; display: block; visibility: hidden; }
+
+/*
+ * Cada PERSONAGEM é uma caixa colada no CHÃO do palco (bottom: 0). A posição esquerda/direita é calculada pelo código (characters.js).
+ */
+.chara { position: absolute; bottom: 0; }
+/*
+ * A imagem do personagem dentro da caixa: preenche a caixa toda.
+ */
+.chara-body { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+/*
+ * A camada branca ou preta das telas de flash (onWhiteOut / onBlackOut): cobre o palco inteiro.
+ */
+.flashOut { position: absolute; top: 0; left: 0; margin: 0; width: 100%; height: 100%; }
+
+/*
+ * A janela de texto e a placa do nome ficam por cima de quase tudo (z-index 100).
+ */
+.pnovel-message, .pnovel-speaker { z-index: 100; box-sizing: border-box; }
+/*
+ * A JANELA DE TEXTO no formato VERTICAL: colada embaixo (top: 299px), 118px de altura.
+ * "padding" é a margem interna do texto (cima, direita/esquerda, baixo). "font-size: 12px" é o tamanho da letra; "line-height" o espaço entre linhas.
+ */
+.pnovel-message { position: absolute; top: 299px; left: 0; width: 100%; background-size: 100% auto; background-repeat: no-repeat;
+	color: #fff; word-break: break-all; vertical-align: baseline; height: 118px; padding: 40px 15px 15px;
+	line-height: 18px; font-size: 12px; }
+/*
+ * Janela de texto no formato HORIZONTAL: 95px de altura, começando no y=225. O "padding" deixa a coluna da direita livre para os botões.
+ */
+.pnovel-message.pos-side { top: 225px; height: 95px; padding: 32px 53px 10px 29px; background-size: 417px 95px; }
+/*
+ * Janela de texto horizontal quando fica no TOPO da tela.
+ */
+.pnovel-message.pos-side.pos-top { top: 0; padding-top: 10px; padding-bottom: 32px; padding-right: 60px; }
+/*
+ * A PLACA DO NOME do personagem (o texto azul). Cor #34bce3 e tamanho 12px como no jogo. "width: 140px" limita o tamanho do nome (o que passar é cortado).
+ */
+.pnovel-speaker { position: absolute; width: 140px; padding: 0 0 0 5px; color: #34bce3; height: 25px;
+	top: 305px; left: 20px; line-height: 30px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+/*
+ * Posição do nome no formato horizontal.
+ */
+.pnovel-speaker.pos-side { top: 226px; }
+/*
+ * Posição do nome quando a janela está no topo.
+ */
+.pnovel-speaker.pos-side.pos-top { top: 68px; }
+/*
+ * Quando você aperta a aba de esconder, a janela e o nome somem (classe "hide").
+ */
+.pnovel-message.hide, .pnovel-speaker.hide { display: none; }
+/*
+ * A SETINHA de "próximo" no fim do texto: um quadradinho de 15x15 (a aparência vem do skin-drawn.css ou da sua imagem btn_next.png).
+ */
+#message-navigate { display: inline-block; width: 15px; height: 15px; margin: 0 3px; vertical-align: middle; background-size: cover; background-repeat: no-repeat; }
+/*
+ * CORES para a etiqueta [color:NOME] dos textos. Para criar uma cor nova, copie uma linha, troque o NOME e o código da cor; aí [color:NOME] já funciona.
+ */
+.text_color_red { color: #ff0043; }
+.text_color_green { color: #06ff42; }
+.text_color_yellow { color: #ffe823; }
+/*
+ * TAMANHOS para a etiqueta [size:NOME]: "mid" (médio) e "big" (grande). Troque o font-size para mudar o tamanho.
+ */
+.text_size_mid { font-size: 20px; position: relative; top: 3px; }
+.text_size_big { font-size: 50px; position: relative; top: 16px; }
+
+/*
+ * BOTÕES: existem duas camadas. ".pnovel-btn" é a área que recebe o CLIQUE (invisível ou desenhada pelo skin-drawn.css); ".pnovel-btn-img" é a IMAGEM do botão (só usada com as suas imagens).
+ */
+.pnovel-btn-img { position: absolute; width: 100%; height: 100%; top: 0; left: 0; z-index: 110; pointer-events: none; }
+.pnovel-btn-img > div { position: absolute; background-repeat: no-repeat; }
+/*
+ * A camada invisível que cobre a tela toda: clicar nela avança o texto (e os botões ficam por cima dela).
+ */
+.pnovel-click-area { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 65534; }
+/*
+ * Toda área de clique de botão: posicionada de forma livre e com o cursor de "mãozinha".
+ */
+.pnovel-btn { position: absolute; cursor: pointer; }
+/*
+ * POSIÇÃO dos botões no formato VERTICAL (fileira acima da janela): AUTO, SOM e PULAR. As versões ".pos-side" são as posições no formato horizontal.
+ * "left" é a distância da borda esquerda; "bottom" da borda de baixo.
+ */
+.pnovel-auto-btn { width: 33px; height: 33px; bottom: 81px; left: 206px; }
+.pnovel-auto-btn.pos-side { left: 375px; bottom: 36px; }
+.pnovel-auto-btn.pos-side.pos-top { left: 372px; top: 0; bottom: auto; }
+.pnovel-sound-btn { width: 30px; height: 30px; bottom: 82px; left: 174px; }
+.pnovel-sound-btn.pos-side { left: 192px; bottom: 66px; }
+.pnovel-sound-btn.pos-side.pos-top { top: 66px; left: 192px; bottom: auto; }
+.pnovel-skip-btn { width: 30px; height: 30px; bottom: 82px; left: 242px; }
+.pnovel-skip-btn.pos-side { left: 373px; top: 288px; bottom: auto; }
+.pnovel-skip-btn.pos-side.pos-top { top: 44px; left: 374px; }
+/*
+ * A ABA de esconder a janela: só existe no formato horizontal (no vertical fica escondida).
+ */
+.pnovel-hide-btn { width: 50px; height: 20px; display: none; }
+.pnovel-hide-btn.pos-side { display: block; left: 365px; top: 220px; }
+.pnovel-hide-btn.pos-side.hide { top: 300px; }
+.pnovel-hide-btn.pos-side.pos-top { top: 81px; }
+.pnovel-hide-btn.pos-side.pos-top.hide { top: 0; }
+/*
+ * Quando a janela está escondida, os botões somem junto.
+ */
+.pnovel-auto-btn.hide, .pnovel-sound-btn.hide, .pnovel-skip-btn.hide { display: none; }
+/*
+ * Imagens dos botões (só valem se você criou as imagens): mesmas posições dos botões acima.
+ */
+.pnovel-auto-btn-img { width: 30px; height: 30px; bottom: 82px; left: 208px; background-size: 30px 30px; }
+.pnovel-auto-btn-img.pos-side { background-size: 40px 35px; height: 35px; width: 40px; left: 372px; bottom: 37px; }
+.pnovel-auto-btn-img.pos-side.pos-top { left: 372px; top: 0; bottom: auto; }
+.pnovel-sound-btn-img { width: 30px; height: 30px; bottom: 82px; left: 174px; background-size: 30px 30px; }
+.pnovel-sound-btn-img.pos-side { left: 193px; bottom: 66px; }
+.pnovel-sound-btn-img.pos-side.pos-top { top: 66px; left: 192px; bottom: auto; }
+/*
+ * A imagem da aba de esconder (uma faixa de 417x25 que só tem desenho no canto direito).
+ */
+.pnovel-hide-btn-img { z-index: 99; width: 50px; height: 20px; display: none; }
+.pnovel-hide-btn-img.pos-side { top: 220px; background-size: 417px 25px; width: 417px; height: 25px; display: block; }
+.pnovel-hide-btn-img.pos-side.hide { top: 295px; }
+.pnovel-hide-btn-img.pos-side.pos-top { top: 77px; left: 0; }
+.pnovel-hide-btn-img.pos-side.pos-top.hide { top: 0; }
+/*
+ * Imagens dos botões também somem com a janela escondida.
+ */
+.pnovel-auto-btn-img.hide, .pnovel-sound-btn-img.hide { display: none; }
+
+/*
+ * A FAIXA "TAP" (branca semitransparente) que aparece no começo da cena esperando o seu clique.
+ */
+#tapObi { display: none; position: absolute; left: 0; top: 260px; width: 320px; height: 20px; background-color: rgba(255,255,255,.5); z-index: 90; pointer-events: none; }
+/*
+ * A faixa no formato horizontal: mais larga e mais alta na tela.
+ */
+#tapObi.pos-side { width: 417px; top: 175px; }
+/*
+ * O texto "TAP" dentro da faixa.
+ */
+#tapPlease { text-align: center; font-size: 11px; line-height: 20px; font-weight: 700; letter-spacing: 3px; color: #fff; text-shadow: 0 0 3px #000; }
+/*
+ * A TELA PRETA de loading ("Loading....."). Cobre a tela inteira enquanto as imagens carregam.
+ */
+.pnovel-loading { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #000; z-index: 65536; text-align: center; overflow: hidden; }
+/*
+ * O texto "Loading.....": branco, negrito, e pisca (animação "loading-anim").
+ */
+.pnovel-loading-txt { position: absolute; top: 0; bottom: 0; margin: auto; width: 100%; height: 18px; color: #fff; font-size: 14px; font-weight: 700;
+	font-family: "Helvetica Neue LT Std", Arial, Helvetica, sans-serif; animation: loading-anim .5s linear 0s infinite alternate; }
+/*
+ * Animação do piscar: de invisível (0%) a visível (100%), indo e voltando.
+ */
+@keyframes loading-anim { 0% { opacity: 0; } 100% { opacity: 1; } }
+/*
+ * O número pequeno de progresso embaixo ("12 / 57").
+ */
+#pnovel-loading-count { position: absolute; left: 0; right: 0; bottom: 10px; font-size: 10px; color: #666; }
+/*
+ * Alinha o texto "Loading....." e o GIF do loading lado a lado, no centro da tela. "gap: 10px" é o espaço entre os dois.
+ */
+#pnovel-loading-box { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+/*
+ * Dentro da caixa acima, o texto deixa de ser posicionado "solto" para ficar ao lado do GIF.
+ */
+#pnovel-loading-box .pnovel-loading-txt { position: static; margin: 0; width: auto; height: auto; line-height: 18px; }
+/*
+ * O GIF DO LOADING. A altura está em "--loading-gif-height" (48px): troque este número para aumentar ou diminuir a imagem.
+ * O arquivo é player/loading.gif (veja LOADING_IMAGE no settings.js). Começa escondido; o código o mostra se o arquivo existir.
+ */
+#pnovel-loading-gif { display: none; height: var(--loading-gif-height, 48px); width: auto; }
+/*
+ * A JANELA "SOUND CONFIRMATION": o fundo escuro que cobre a tela enquanto o pop-up está aberto.
+ */
+#pnovel-audio-checkF { display: none; position: absolute; z-index: 65535; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.6); color: #000; }
+/*
+ * O pop-up em si: caixa bege com borda roxa (cores do jogo original).
+ */
+#pnovel-audio-check-popup { width: 310px; border: 1px solid #5a0548; border-radius: 5px; margin: 20px 5px; padding: 10px 10px 0; position: relative;
+	box-sizing: border-box; background: linear-gradient(to right, #D1E0C3 0, #dcd6bf 30%, #dcd6bf 70%, #d1e0c4 100%); height: 200px; font-size: 13px; }
+/*
+ * No formato horizontal o pop-up fica deslocado para a direita (como no jogo).
+ */
+#pnovel-audio-check-popup.pos-side { margin-left: 45px; }
+/*
+ * A faixa roxa do título ("Sound Confirmation"). Com a sua imagem ougi_table.png ela é trocada pela imagem.
+ */
+#pnovel-audio-check-popup > h1 { width: 310px; background: linear-gradient(#8a2275, #4a0a3c); background-repeat: no-repeat; background-size: 310px auto;
+	position: relative; top: -18px; left: -11px; padding-top: 7px; color: #FFF; text-align: center; height: 30px; margin: 0; font-size: 14px; }
+/*
+ * O texto "Continue with sound?".
+ */
+#pnovel-audio-check-text { width: 260px; margin: 0 20px; }
+/*
+ * O aviso vermelho pequeno ("*Sound is available for...").
+ */
+#pnovel-alert { font-size: 12px; color: #a00; }
+/*
+ * Os botões Yes / No do pop-up: 94x41, colados embaixo.
+ */
+.pnovel-audio-check-btn { position: absolute; bottom: 20px; width: 94px; height: 41px; background-size: 94px 41px; cursor: pointer;
+	border-radius: 6px; color: #fff; font-weight: 700; text-align: center; line-height: 41px; border: 1px solid rgba(0,0,0,.35); }
+/*
+ * Yes: verde, no canto direito.
+ */
+#pnovel-audio-yes { right: 40px; background-color: #2f9a4d; }
+/*
+ * No: cinza, no canto esquerdo.
+ */
+#pnovel-audio-no { left: 40px; background-color: #8a8a8a; }
+
+/*
+ * EFEITOS DOS PERSONAGENS (do CSS original do jogo). PULO: o personagem sobe 20px e volta em 0,2s.
+ * Para um pulo mais alto, troque o -20px do "@keyframes effect-jump" logo abaixo.
+ */
+.anime-effect-jump { animation: effect-jump .2s linear; }
+/*
+ * Os dois passos do pulo: 0% e 100% = no chão (0), 50% = no alto (-20px).
+ */
+@keyframes effect-jump { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+/*
+ * ZOOM DA CÂMERA: zoomChara aproxima o palco 1,6 vez ("scale(1.6)") em 0,2s, olhando para o centro, a esquerda ou a direita. ".anime-reset-zoom-..." é a volta ao normal.
+ * Para um zoom mais forte, aumente o 1.6 (nas regras e nos @keyframes do mesmo lado).
+ */
+.anime-zoom-center { animation: zoom-center .2s linear; transform-origin: 50% 50%; transform: scale(1.6) translate(0,20px); }
+@keyframes zoom-center { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.6) translate(0,20px); } }
+.anime-reset-zoom-center { animation: reset-zoom-center .2s linear; transform-origin: 50% 50%; }
+@keyframes reset-zoom-center { 0% { transform: scale(1.6) translate(0,20px); } 100% { transform: scale(1) translate(0,0); } }
+.anime-zoom-right { animation: zoom-right .2s linear; transform-origin: 50% 50%; transform: scale(1.6) translate(-60px,30px); }
+@keyframes zoom-right { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.6) translate(-60px,30px); } }
+.anime-reset-zoom-right { animation: reset-zoom-right .2s linear; transform-origin: 50% 50%; }
+@keyframes reset-zoom-right { 0% { transform: scale(1.6) translate(-60px,20px); } 100% { transform: scale(1) translate(0,0); } }
+.anime-zoom-left { animation: zoom-left .2s linear; transform-origin: 50% 50%; transform: scale(1.6) translate(60px,30px); }
+@keyframes zoom-left { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.6) translate(60px,30px); } }
+.anime-reset-zoom-left { animation: reset-zoom-left .2s linear; transform-origin: 50% 50%; }
+@keyframes reset-zoom-left { 0% { transform: scale(1.6) translate(60px,20px); } 100% { transform: scale(1) translate(0,0); } }

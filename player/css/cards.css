@@ -1,0 +1,118 @@
+/* ============================================================================
+ *  cards.css  -  O VISUAL DA ABA "CARDS" (galeria de cartas) E DAS ABAS
+ * ----------------------------------------------------------------------------
+ *  O QUE É: as abas "Player" / "Cards" no topo, os filtros, a grade de ícones e o painel da carta aberta
+ *      (imagem de corpo inteiro, balão da frase, descrição, detalhes, cenas).
+ *  O QUE VOCÊ PODE MUDAR AQUI: o tamanho dos ícones (minmax(84px...) em ".cards-grid"), a largura do painel da carta (400px em ".cards-view"),
+ *      as cores das raridades e dos tipos (".r-SSR", ".t-Beast"...) e o aspecto do balão da frase (".cd-phrase").
+ *      As cores gerais (--bg, --panel, --accent...) vêm de base.css.
+ *  NÃO MEXA: as classes ".view-hidden" e ".open" (o código liga e desliga essas classes).
+ * ============================================================================ */
+
+/* ABAS no topo da página: Player e Cards. A aba ativa (".active") ganha uma linha azul embaixo. */
+.tabs { max-width: 1320px; margin: 10px auto 0; padding: 0 14px; display: flex; gap: 6px; }
+.tab { background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; padding: 8px 16px; font-size: .95rem; cursor: pointer; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* Esconde uma aba inteira (o código liga esta classe na aba que não está sendo usada). */
+.view-hidden { display: none !important; }
+
+/* DISPOSIÇÃO DA ABA CARDS: grade de cartas à esquerda e painel da carta aberta à direita (400px). */
+.cards-view { max-width: 1320px; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+
+/* A caixa dos filtros (busca, tipo, raridade, ordem...) acima da grade. */
+.cards-filters { position: sticky; top: 0; z-index: 5; }
+.cards-filters input[type=text] { flex: 1; min-width: 140px; }
+#cardsCount { font-size: .8rem; color: var(--muted); margin-right: auto; }
+
+/* A GRADE de ícones: preenche a largura com quadrados de, no mínimo, 84px. Para ícones maiores, aumente o 84px. */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.cards-empty { grid-column: 1 / -1; color: var(--muted); padding: 30px 10px; text-align: center; font-size: .9rem; }
+
+/* Cada ÍCONE de carta: quadrado com a imagem, a raridade no canto e o nome embaixo. ".selected" = a carta aberta. */
+.card-item { position: relative; aspect-ratio: 1; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); cursor: pointer; overflow: hidden; }
+.card-item:hover { border-color: var(--accent); }
+.card-item.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.card-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Quando NENHUMA das imagens do ícone existe: esconde a imagem e mostra o número do ID no lugar. */
+.card-item.no-icon img { display: none; }
+.card-item.no-icon::after { content: attr(data-id); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .65rem; color: var(--muted); }
+
+/* A etiqueta de raridade no canto do ícone, e a bolinha verde que indica "esta carta tem cenas". */
+.ci-rar { position: absolute; left: 3px; top: 3px; font-size: .6rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,.65); }
+.ci-scene { position: absolute; right: 4px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: #4be08a; box-shadow: 0 0 4px #4be08a; }
+
+/* O nome da carta embaixo do ícone, em uma linha só (o que não couber é cortado). */
+.ci-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 3px; font-size: .62rem; text-align: center; color: #fff;
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+
+/* CORES DAS RARIDADES (usadas no ícone e no painel). Para mudar uma cor, troque o código #xxxxxx. */
+.r-N { color: #b7bcc9; }
+.r-R { color: #5eb0ff; }
+.r-SR { color: #c08cff; }
+.r-SSR { color: #ffd04d; }
+.r-LR { color: #ff6b81; }
+.r-GR { color: #46e6c8; }
+.r-SGR { color: #ff9a4d; }
+.r-SLR { color: #ff5fd8; }
+
+/* CORES DOS TIPOS de carta. */
+.t-Beast { color: #86dc76; }
+.t-God { color: #ffd966; }
+.t-Demon { color: #c77dff; }
+
+/* O PAINEL DA CARTA ABERTA: fica "grudado" no alto enquanto você rola a grade. */
+.card-detail { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.cd-empty { color: var(--muted); text-align: center; padding: 60px 10px; font-size: .9rem; }
+
+/* O botão de fechar (×): só aparece no celular, onde o painel ocupa a tela toda. */
+.cd-close { display: none; position: absolute; right: 8px; top: 6px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: 1.2rem; cursor: pointer; }
+
+/* A IMAGEM DE CORPO INTEIRO: centralizada, com um brilho suave atrás (o PNG é transparente). Clicar nela passa para a próxima frase. */
+.cd-stage { position: relative; height: 46vh; min-height: 260px; display: flex; align-items: flex-end; justify-content: center;
+	background: radial-gradient(ellipse at 50% 80%, rgba(52,188,227,.18), transparent 70%); border-radius: 8px; }
+#cardBody { max-width: 100%; max-height: 100%; object-fit: contain; cursor: pointer; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+.cd-missing { display: none; position: absolute; inset: 0; text-align: center; padding-top: 40%; color: var(--muted); font-size: .85rem; }
+
+/* Os botões das VERSÕES da imagem (0, 1, 2, 3, 4) que existem para a carta. */
+.cd-stages { display: flex; gap: 6px; justify-content: center; margin: 8px 0; min-height: 26px; }
+
+/* O NOME grande da carta e os "chips" (raridade, tipo, ID, versão). */
+.cd-name { font-size: 1.25rem; font-weight: 700; text-align: center; margin-top: 4px; }
+.cd-chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.chip { font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); }
+.chip.id { color: var(--muted); font-weight: 400; }
+button.chip { cursor: pointer; color: var(--text); }
+button.chip.active { border-color: var(--accent); color: var(--accent); }
+
+/* O BALÃO DA FRASE: branco, com uma pontinha para cima apontando para a carta. */
+.cd-phrase { position: relative; background: #f4f6fb; color: #1d2230; border-radius: 12px; padding: 12px 14px; margin: 14px 0 12px; }
+.cd-phrase::before { content: ""; position: absolute; top: -8px; left: 50%; margin-left: -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: #f4f6fb; }
+#cardPhraseText { font-size: .95rem; line-height: 1.45; }
+#cardPhraseText.empty, .cd-desc.empty { color: #8b93a8; font-style: italic; font-size: .8rem; }
+.cd-phrase-tools { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 8px; }
+.cd-phrase-tools button { border: 1px solid #c9cfdf; background: #fff; color: #1d2230; border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+#cardPhraseCount { font-size: .75rem; color: #6b7388; }
+
+/* A DESCRIÇÃO e a TABELA DE DETALHES (cada linha: o nome do detalhe à esquerda e o valor à direita). */
+.cd-desc { font-size: .88rem; line-height: 1.5; margin: 6px 0 10px; }
+.cd-details { width: 100%; border-collapse: collapse; font-size: .82rem; margin-bottom: 12px; }
+.cd-details th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 8px 4px 0; width: 38%; vertical-align: top; }
+.cd-details td { padding: 4px 0; }
+
+/* A lista das CENAS da carta (botões Scene 1, Scene 2...) e os avisos pequenos. */
+.cd-label { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 6px 0; }
+.cd-scenes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.cd-note { width: 100%; font-size: .75rem; color: var(--muted); }
+.cd-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* EM TELAS ESTREITAS (celular): uma coluna só, e o painel da carta cobre a tela inteira com o botão × (só aparece quando uma carta está aberta). */
+@media (max-width: 980px) {
+	.cards-view { grid-template-columns: minmax(0, 1fr); }
+	.card-detail { display: none; position: fixed; inset: 0; z-index: 100; max-height: none; border-radius: 0; padding-top: 44px; }
+	.card-detail.open { display: block; }
+	.cd-close { display: block; }
+	.cd-stage { height: 42vh; }
+}

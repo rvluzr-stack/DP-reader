@@ -1,0 +1,47 @@
+/*
+ * ============================================================================
+ *  skin-images.css  -  AS SUAS IMAGENS DA INTERFACE
+ * ----------------------------------------------------------------------------
+ * O QUE É: A ligação entre os arquivos de imagem da pasta uiimage e as peças da tela. Cada regra diz: "se esta imagem existe, use-a aqui".
+ *     O js/skin.js procura cada imagem; para cada uma que existe ele cria uma variável "--img-NOME" (com o endereço) e uma classe "u-NOME" no <html>.
+ * O QUE VOCÊ PODE MUDAR AQUI: Para usar uma imagem NOVA: (1) acrescente o nome dela em UI_IMAGES (js/settings.js); (2) copie uma regra daqui e troque o nome na variável var(--img-NOME).
+ *     Os nomes e tamanhos de cada imagem estão no LEIA-ME.txt (e nos gabaritos que acompanham o player).
+ * NÃO MEXA: O formato "#screen.skin-img": significa "a imagem da JANELA existe para este formato de tela" (decidido pelo js/skin.js).
+ * ============================================================================
+ */
+
+/*
+ * JANELA DE TEXTO: vertical = adv_tate.png (320x118); horizontal = adv_yoko_down.png (417x95); horizontal no topo = adv_yoko_up.png.
+ * Se a imagem da janela existe, ela já traz desenhados a placa do nome e os botões de som, AUTO e pular no estado LIGADO.
+ */
+#screen.skin-img .pnovel-message { background-image: var(--img-adv_tate); }
+#screen.skin-img .pnovel-message.pos-side { background-image: var(--img-adv_yoko_down); }
+#screen.skin-img .pnovel-message.pos-side.pos-top { background-image: var(--img-adv_yoko_up); }
+/*
+ * SETINHA de próximo: btn_next.png (15x15, quadrada).
+ */
+html.u-btn_next #message-navigate { background-image: var(--img-btn_next); background-position: 0 0; }
+/*
+ * BOTÃO AUTO DESLIGADO: colocado por cima do desenho "ligado" que está na janela. Vertical = btn_adv_tate_play_off.png (30x30); horizontal = btn_adv_play_off.png (40x35).
+ * Quando o AUTO liga, esta imagem some (opacity: 0) e aparece o desenho "ligado" da janela.
+ */
+html.u-btn_adv_tate_play_off #screen.skin-img .pnovel-auto-btn-img { background-image: var(--img-btn_adv_tate_play_off); }
+html.u-btn_adv_play_off #screen.skin-img .pnovel-auto-btn-img.pos-side { background-image: var(--img-btn_adv_play_off); }
+#screen.skin-img .pnovel-auto-btn-img.is-on { opacity: 0; }
+/*
+ * BOTÃO DE SOM DESLIGADO: colocado por cima do botão ligado da janela. Vertical = btn_adv_tate_voice_off.png; horizontal = btn_adv_voice_off.png (os dois 30x30).
+ */
+html.u-btn_adv_tate_voice_off #screen.skin-img .pnovel-sound-btn-img.is-off { background-image: var(--img-btn_adv_tate_voice_off); }
+html.u-btn_adv_voice_off #screen.skin-img .pnovel-sound-btn-img.pos-side.is-off { background-image: var(--img-btn_adv_voice_off); }
+/*
+ * ABA de esconder a janela: adv_yoko_down_tab.png (417x25). Para a janela no topo: adv_yoko_up_tab.png.
+ */
+html.u-adv_yoko_down_tab .pnovel-hide-btn-img.pos-side { background-image: var(--img-adv_yoko_down_tab); }
+html.u-adv_yoko_up_tab .pnovel-hide-btn-img.pos-side.pos-top { background-image: var(--img-adv_yoko_up_tab); }
+/*
+ * JANELA "SOUND CONFIRMATION": botão Yes = btn_yes.png, botão No = btn_no.png (94x41) e a faixa do título = ougi_table.png (310x30).
+ * Só são usadas quando as TRÊS existem ("skin-popup").
+ */
+html.skin-popup #pnovel-audio-yes { background: var(--img-btn_yes); background-size: 94px 41px; border: none; }
+html.skin-popup #pnovel-audio-no { background: var(--img-btn_no); background-size: 94px 41px; border: none; }
+html.skin-popup #pnovel-audio-check-popup > h1 { background-image: var(--img-ougi_table); }
