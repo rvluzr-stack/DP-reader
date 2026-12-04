@@ -1,0 +1,80 @@
+GABARITOS PARA AS IMAGENS DA INTERFACE (pasta uiimage)
+=======================================================
+
+Onde colocar os arquivos prontos:
+  ...\cdn00.drapro-nutaku.dmmgames.com\static\adv\data\pnovel\uiimage\
+
+Arquivos deste pacote (cada gabarito tem 2 versoes, no tamanho 3x):
+  *_GABARITO_x3.png ............. fundo escuro + grade (cada linha fina = 10 px do jogo,
+                                  a mais clara = 50 px) + contornos numerados. Para LER.
+  *_guias_transparente_x3.png ... so os contornos, fundo transparente. Para colocar como
+                                  camada POR CIMA da sua arte no editor (e apagar depois).
+
+Como o player usa:
+- Cada arquivo e detectado sozinho, pelo NOME EXATO. O que existir e usado; o que faltar o player desenha.
+- Pode entregar aos poucos. A janela horizontal e a vertical sao independentes.
+- Formato: PNG com transparencia (PNG-24 com alfa).
+- RESOLUCAO: o player mostra a tela de 2x a 3x no PC. Desenhe em 3x para ficar nitido
+  (janela horizontal = 1251 x 285). Qualquer escala serve, desde que a PROPORCAO seja a mesma
+  e o desenho siga as posicoes dos gabaritos. As medidas abaixo sao em "pixels do jogo" (1x).
+- O texto do dialogo, o NOME do personagem e a seta de "proximo" sao colocados pelo player em cima da arte.
+
+--------------------------------------------------------
+A) JANELA HORIZONTAL (cenas H)
+--------------------------------------------------------
+adv_yoko_down.png          417 x 95   *** principal ***  (gabarito: adv_yoko_down_*)
+   A janela inteira, ja com: moldura, painel do texto, PLACA DO NOME e, desenhados no estado
+   "LIGADO", os botoes de SOM, AUTO e PULAR.
+   Numeros do gabarito (x, y dentro da imagem):
+     1  painel do texto ....... x16-372   y20-93
+     2  area segura do texto .. x29-364   y32-85   (o player escreve o texto aqui)
+     3  placa do nome ......... x2-183    y2-26    (o nome e escrito em x25, centro y13)
+     4  botao de SOM (diam. 30) centro (207, 14)   toca 1px acima do topo: pode cortar
+     5  botao AUTO ............ x372-412  y23-58
+     6  botao PULAR (diam. 30)  centro (388, 78)
+     7  coluna direita ........ x372-417  (ornamentos; os botoes 5 e 6 ficam nela)
+adv_yoko_up.png            417 x 95   OPCIONAL: so se alguma cena colocar a janela no TOPO
+adv_yoko_down_tab.png      417 x 25   aba de esconder/mostrar a janela  (gabarito: adv_yoko_down_tab_*)
+   1  aba .................. x365-415  y0-20.  O resto da imagem e transparente.
+   A janela de texto comeca em y=5 (linha verde): os 5 px de baixo da aba encostam nela.
+   Quando a janela esta escondida, a aba desce para o rodape da tela: ela precisa ficar bonita
+   encostada na janela E sozinha na borda de baixo.
+adv_yoko_up_tab.png        417 x 25   OPCIONAL, junto com adv_yoko_up
+btn_adv_play_off.png       40 x 35    botao AUTO no estado DESLIGADO. E colocado sobre a arte
+                                      "ligada" que ja esta na janela; quando o AUTO liga, ele some.
+btn_adv_voice_off.png      30 x 30    botao de SOM no estado DESLIGADO (por cima do botao ligado)
+
+--------------------------------------------------------
+B) JANELA VERTICAL (historia e cenas nao H)
+--------------------------------------------------------
+adv_tate.png               320 x 118  *** principal ***  (gabarito: adv_tate_*)
+   Janela inteira com PLACA DO NOME e os botoes SOM / AUTO / PULAR no estado "ligado",
+   numa fileira no alto, a direita da placa.
+     1  area segura do texto .. x15-305  y40-103
+     2  placa do nome ......... x5-165   y5-32   (medida aproximada)
+     3  botao SOM (diam. 30) .. centro (189, 20)
+     4  botao AUTO (diam. 30) . centro (223, 20)
+     5  botao PULAR (diam. 30)  centro (257, 20)
+btn_adv_tate_play_off.png  30 x 30    AUTO desligado (vertical)
+btn_adv_tate_voice_off.png 30 x 30    SOM desligado (vertical)
+
+--------------------------------------------------------
+C) COMUNS
+--------------------------------------------------------
+btn_next.png               15 x 15    seta de "proximo" (aparece no fim do texto).
+                                      Pode desenhar maior (ex.: 45 x 45), mas quadrada.
+btn_yes.png                94 x 41    botao "Yes" da janela "Sound Confirmation"
+btn_no.png                 94 x 41    botao "No"
+ougi_table.png             310 x 30   faixa do titulo da janela "Sound Confirmation"
+                                      (o texto "Sound Confirmation" e escrito pelo player)
+Os 3 arquivos dessa janela (yes, no, ougi_table) so valem juntos.
+
+--------------------------------------------------------
+Ordem sugerida (do que mais muda a aparencia para o que menos)
+--------------------------------------------------------
+1. adv_yoko_down.png (+ adv_yoko_down_tab.png)   -> todas as cenas H
+2. adv_tate.png                                  -> todas as historias
+3. btn_next.png
+4. btn_adv_play_off / btn_adv_voice_off (e as versoes tate)
+5. btn_yes / btn_no / ougi_table
+6. adv_yoko_up(+tab): so se alguma cena usar a janela no topo
